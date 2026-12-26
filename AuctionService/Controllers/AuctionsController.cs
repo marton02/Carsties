@@ -1,5 +1,6 @@
 using AuctionService.Data;
 using AuctionService.DTOs;
+using AuctionService.Entities;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,5 +34,68 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
             return NotFound();
         
         return auction;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<AuctionDto>> CreateAuction(CreateAuctionDto createAuctionDto)
+    {
+        var auction = createAuctionDto.Adapt<Auction>();
+        
+        // TODO: add current user as seller
+        auction.Seller = "TODO: Seller";
+        context.Auctions.Add(auction);
+
+        await context.SaveChangesAsync();
+        
+        return CreatedAtAction(nameof(GetAuction), new { id = auction.Id }, auction.Adapt<AuctionDto>());
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateAuction(string id, UpdateAuctionDto updateAuctionDto)
+    {
+        var auction = await context.Auctions
+            .Include(x => x.Item)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (auction == null)
+        {
+            return NotFound();
+        }
+
+        if (auction.CurrentHighBid > 0)
+        {
+            return BadRequest("Cannot update auction that has bids");
+        }
+        
+        // TODO: Check seller is same as the current user
+
+        updateAuctionDto.Adapt(auction.Item);
+        
+        await context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteAuction(string id)
+    {
+        var auction = await context.Auctions.FindAsync(id);
+
+        if (auction == null)
+        {
+            return NotFound();
+        }
+
+        if (auction.CurrentHighBid > 0)
+        {
+            return BadRequest("Cannot delete auction that has bids");
+        }
+        
+        // TODO: Check seller is same as the current user
+
+        context.Auctions.Remove(auction);
+        
+        await context.SaveChangesAsync();
+        
+        return NoContent();
     }
 }

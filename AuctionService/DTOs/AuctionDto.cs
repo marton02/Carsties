@@ -7,7 +7,7 @@ public class AuctionDto
     public required string Seller { get; set; }
     public string? Winner { get; set; }
     public int SoldAmount { get; set; }
-    public int? CurrentHighBit { get; set; }
+    public int? CurrentHighBid { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public DateTime AuctionEnd { get; set; }
