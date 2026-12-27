@@ -8,14 +8,52 @@ public static class SearchEndpoints
     public static async Task<IResult> GetSearchResults(
         MeilisearchClient client,
         string? searchTerm,
+        string? seller,
+        string? winner,
+        string? orderBy,
+        string? filterBy,
         int pageNumber = 1,
         int pageSize = 10
         )
     {
+
+        // In the tutorial he used List<string> but HashSet is more efficient. It's a small data so it does not care,
+        // but in case of a big data set, it matters.
+        var filters = new HashSet<string>();
+        if (!string.IsNullOrEmpty(seller))
+            filters.Add($"seller={seller}");
+        if (!string.IsNullOrEmpty(winner))
+            filters.Add($"winner={winner}");
+        if (!string.IsNullOrEmpty(filterBy))
+        {
+            var now = DateTime.UtcNow;
+            var dateFilter = filterBy switch
+            {
+                "live" => $"auctionEnd > \"{now:o}\"",
+                "finished" => $"auctionEnd < \"{now:o}\"",
+                "endingSoon" => $"auctionEnd > \"{now:o}\" AND auctionEnd < \"{now.AddHours(6):o}\"",
+                _ => null
+            };
+            
+            if (dateFilter != null)
+                filters.Add(dateFilter);
+        }
+
+        // Same comment as above.
+        HashSet<string>? sort = orderBy switch
+        {
+            "make" => ["make:asc", "model:asc"],
+            "new" => ["createdAt:desc"],
+            "endingSoon" => ["auctionEnd:asc"],
+            _ => null
+        };
+        
         var query = new SearchQuery()
         {
             Page = pageNumber < 1 ? 1 : pageNumber,
             HitsPerPage = pageSize > 50 ? 50 : pageSize,
+            Filter = filters.Count > 0 ? string.Join(" AND ", filters) : null,
+            Sort = sort
         };
 
         var result = (PaginatedSearchResult<Item>)await client.Index("items")
