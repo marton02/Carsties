@@ -12,7 +12,7 @@ public class Auction
     public required string Seller { get; set; }
     [MaxLength(100)]
     public string? Winner { get; set; }
-    public int SoldAmount { get; set; }
+    public int? SoldAmount { get; set; }
     public int? CurrentHighBid { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
