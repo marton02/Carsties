@@ -17,6 +17,12 @@
                   <Item>
                     <option name="path" value="src/GatewayService/appsettings.Development.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="src/AuctionService/appsettings.Development.json" />
+                  </Item>
+                  <Item>
+                    <option name="path" value="src/GatewayService/appsettings.Docker.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>
